@@ -29,7 +29,9 @@ jobs:
       - name: Run bump script
         run: |
           set -euo pipefail
-          nix run nixpkgs#babashka -- script/bump.clj | tee /tmp/bump-summary.txt
+          # nixpkgs from flake.lock: the runner's registry entry is a FlakeHub
+          # snapshot whose babashka may be missing from cache.nixos.org.
+          nix run --inputs-from . nixpkgs#babashka -- script/bump.clj | tee /tmp/bump-summary.txt
 
       # Single step so an early `exit 0` (no pin change) or a failed gate
       # build (set -e) both skip the commit below without touching main.
